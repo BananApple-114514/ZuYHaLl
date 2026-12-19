@@ -211,6 +211,52 @@ button {
   line-height: 1.55;
 }
 
+#xp {
+  margin-top: 4px;
+  color: var(--gold-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.hand-title {
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+
+.hand {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.hand-btn {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #4b3728;
+  border-radius: 4px;
+  background: #2d2118;
+  color: #d9c8b0;
+  font-size: 13px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hand-btn:hover:not(:disabled) {
+  background: #3c2b1d;
+  border-color: var(--gold);
+  color: var(--cream);
+}
+
+.hand-btn.active {
+  background: #4a3440;
+  border-color: #d7a8e6;
+  color: #f7e8ff;
+}
+
+.hand-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 #event {
   margin-top: 12px;
   min-height: 20px;
@@ -443,6 +489,31 @@ button {
 
 .modal-bottom .close-btn:hover { background: #a33442; }
 
+.poly-card { max-width: 620px; }
+.poly-choices {
+  overflow-y: auto;
+  padding: 4px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: var(--parch);
+}
+
+.poly-choice {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #c4ad8b;
+  border-radius: 4px;
+  background: #efe3cd;
+  color: var(--ink);
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.poly-choice:hover { background: #e4d3b8; border-color: var(--gold); }
+.poly-choice strong { color: var(--crimson); }
+
 @media (max-width: 1040px) {
   .app { flex-direction: column; align-items: center; }
   .board-wrap { width: min(540px, 100%); flex: 0 1 auto; }
@@ -492,7 +563,14 @@ button {
       <div id="score" class="mini">第 0 着　罪痕　白 0 : 0 黑</div>
       <div id="adv" data-who="even">当前优势：均势</div>
       <div id="counts">白：铭 3 · 枢 2 · 断 2　黑：铭 3 · 枢 2 · 断 2</div>
+      <div id="xp" class="mini">残响 2 枚　白 0/2 · 黑 0/2</div>
       <div id="event">白庭先行。点击棋子拾起，再点发光落点放下。</div>
+
+      <div id="handTitle" class="section-label hand-title">罪契手牌</div>
+      <div class="hand">
+        <button id="hand0" class="hand-btn" type="button" disabled>—</button>
+        <button id="hand1" class="hand-btn" type="button" disabled>—</button>
+      </div>
 
       <div class="buttons">
         <button id="newBtn" class="primary" type="button">新局</button>
@@ -528,7 +606,7 @@ button {
         <div class="legend-note">圆=铭罪（留痕）　叉=枢罪（支点）　菱形=断罪（吃子）</div>
       </div>
 
-      <div class="help">点击棋子拾起，再点发光落点放下；按 F1 打开规则与技巧。</div>
+      <div class="help">点击棋子拾起，再点发光落点放下；残响可抽罪契，F1 打开规则与技巧。</div>
     </aside>
   </main>
 
@@ -573,7 +651,25 @@ button {
         <p>铭罪或断罪进入一个已有敌方罪痕的方格时，该格立即改为己方颜色；这叫作覆写。断罪离开自己的落点时不留痕。</p>
         <p>每格只有一种罪痕；站在痕迹上的棋子不会保护它。被吃掉的棋子不会留下罪痕。</p>
 
-        <h3>四、终局与胜负</h3>
+        <h3>四、残响与罪契</h3>
+        <p>残响是棋盘上的经验点。开局在中央放置 2 枚；之后每 2 个完整回合，如果场上少于 3 枚，就在中央区域补 1 枚。只有铭罪 / 断罪落入残响格才会取得，1 枚等于 1 点经验；枢罪不能取得。</p>
+        <p>每方经验达到门槛即可抽罪契：第一张需要 2 点，之后每张需要 3 点；多余经验会保留。达到门槛时，从牌堆顶翻 3 张，选择 1 张加入手牌，其余放回牌堆底；抽牌在回合结束时结算。</p>
+        <p>手牌上限 2 张；若抽牌后超过 2 张，必须弃掉多余的罪契。</p>
+        <p>每回合在正常移动或静默之前，可免费打出一张罪契（每回合限 1 张），然后仍须进行正常行动。罪契效果优先于通常走法，但不会改变终局规则。</p>
+        <h4>五种罪契</h4>
+        <ul>
+          <li><strong>夜行</strong>：己方一枚铭罪 / 断罪走到上下左右相邻一格；铭罪不能吃子，断罪可以吃子；留痕与覆写照常。</li>
+          <li><strong>移枢</strong>：己方一枚枢罪走到横纵各相差不超过 2 的空格点；仍不能到最外圈，也不能与其他枢罪同点。</li>
+          <li><strong>借道</strong>：本回合己方一枚断罪可以借任意敌方枢罪的四邻格落子，可以吃子，不能吃枢罪。</li>
+          <li><strong>剥痕</strong>：把一枚与己方断罪上下左右相邻的敌方罪痕翻成己方颜色。</li>
+          <li><strong>猎杀</strong>：选择一枚与己方断罪上下左右相邻的敌方铭罪 / 断罪，直接吃掉；己方断罪不移动。</li>
+        </ul>
+
+        <h3>五、首杀余势</h3>
+        <p>本局第一次断罪吃子后，这枚断罪可以立即撤到上下左右相邻的一个空格；也可以放弃。余势不消耗行动，每局只有一次。</p>
+        <p>撤退不能吃子；如果撤退落点已有敌方罪痕，按通常规则覆写；若落点有残响，仍可取得。余势结算后才继续抽牌和换手；如果这次吃子已经结束对局，则不再进行余势。</p>
+
+        <h3>六、终局与胜负</h3>
         <p>以下任一情况发生，立即清算：</p>
         <ul>
           <li>一方的三枚铭罪魔女全部被吃；</li>
@@ -584,9 +680,11 @@ button {
         <p>清算时，先完成触发这一着（吃子、覆写、留痕），再数白痕与黑痕：多者胜，相等为和棋。</p>
         <p>注意：失去全部铭罪只触发清算，不直接判负。如果你的罪痕更多，仍然可以获胜。这叫作「遗言规则」。</p>
 
-        <h3>五、游玩技巧</h3>
+        <h3>七、游玩技巧</h3>
         <ul>
           <li>先让铭罪魔女离开初始格，尽早留下第一道罪痕；罪痕才是最后的胜负手。</li>
+          <li>残响是罪契的门票：先集齐 2 点经验，往往能比对手更早打出夜行 / 借道，打破锚点限制。</li>
+          <li>首杀余势要在吃子前就想好退路；如果追兵就在旁边，及时撤一步比多留一枚棋子更重要。</li>
           <li>铭罪进入敌方罪痕格会立即翻色。能一次翻回一片颜色时，往往比多吃一枚棋更值。</li>
           <li>铭罪魔女不要停在敌方枢罪魔女的四邻格里：对方的断罪魔女下一着就能借那个点吃掉它。</li>
           <li>断罪魔女是唯一能杀死铭罪的棋子。两枚断罪都没了，你就再也无法让对方「灭门」，只能靠罪痕和封盘条件。</li>
@@ -603,14 +701,50 @@ button {
     </div>
   </div>
 
+  <div id="polyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="polyTitle" aria-hidden="true">
+    <div class="modal-card poly-card">
+      <div class="modal-top">
+        <div>
+          <h2 id="polyTitle">残响回响</h2>
+          <div id="polySub" class="modal-sub">请选择一张罪契。</div>
+        </div>
+      </div>
+      <div id="polyChoices" class="poly-choices"></div>
+    </div>
+  </div>
+
   <noscript>这个游戏需要启用 JavaScript 才能运行。</noscript>
-  <script>/* 罪业回廊 · rules engine (no DOM dependencies). */
+  <script>/* 罪业回廊 · rules engine v0.3 (no DOM dependencies). */
 (function (global) {
   "use strict";
 
   const WHITE = 0;
   const BLACK = 1;
   const COLOR_NAMES = { 0: "白庭", 1: "黑庭" };
+  const KIND_NAMES = { pure: "铭罪魔女", pivot: "枢罪魔女", slash: "断罪魔女" };
+  const CARD_NAMES = {
+    night: "夜行",
+    shift: "移枢",
+    borrow: "借道",
+    flip: "剥痕",
+    hunt: "猎杀",
+  };
+  const CARD_DESCRIPTIONS = {
+    night: "己方一枚铭罪/断罪走到上下左右相邻一格；铭罪不能吃子，断罪可以吃子；留痕与覆写照常。",
+    shift: "己方一枚枢罪走到横纵各相差不超过2的空格点；仍不能到最外圈，也不能与其他枢罪同点。",
+    borrow: "本回合己方一枚断罪可以借任意敌方枢罪的四邻格落子，可以吃子，不能吃枢罪。",
+    flip: "把一枚与己方断罪上下左右相邻的敌方罪痕翻成己方颜色。",
+    hunt: "选择一枚与己方断罪上下左右相邻的敌方铭罪/断罪，直接吃掉；己方断罪不移动。",
+  };
+  const CARD_DECK = [
+    "night", "night", "night",
+    "shift", "shift",
+    "borrow", "borrow",
+    "flip", "flip",
+    "hunt",
+  ];
+  const CARD_PRIORITY = { hunt: 5, borrow: 4, night: 3, flip: 2, shift: 1 };
+  const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
   function other(color) {
     return color === WHITE ? BLACK : WHITE;
@@ -636,8 +770,20 @@ button {
     return Array.from(dests).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   }
 
+  function makeRng(seed) {
+    let s = (seed >>> 0) || 1;
+    const fn = () => {
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+    fn.getState = () => s;
+    fn.setState = (v) => { s = (v >>> 0) || 1; };
+    return fn;
+  }
+
   class Game {
-    constructor() {
+    constructor(seed) {
+      this.rng = makeRng(seed === undefined ? Math.floor(Math.random() * 0xffffffff) : seed);
       this.pure = [
         [[3, 1], [5, 1], [7, 1]],
         [[3, 12], [5, 12], [7, 12]],
@@ -657,7 +803,85 @@ button {
       this.winner = null;
       this.endReason = "";
       this.history = {};
+
+      this.residues = [];
+      this.nextResidueId = 1;
+      this.xp = [0, 0];
+      this.cardsDrawn = [0, 0];
+      this.deck = CARD_DECK.slice();
+      this.shuffle(this.deck);
+      this.discard = [];
+      this.hand = [[], []];
+      this.firstCaptureUsed = false;
+      this.cardUsed = false;
+      this.phase = "action";
+      this.pendingRetreat = null;
+      this.pendingDraw = null;
+      this.pendingDiscard = null;
+      this.residueSpawnCounter = 0;
+
+      this.addResidueAt([4, 4]);
+      this.addResidueAt([6, 9]);
       this.recordState();
+    }
+
+    shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(this.rng() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    addResidueAt(pos) {
+      const token = {
+        id: this.nextResidueId++,
+        pos: [pos[0], pos[1]],
+        seed: Math.floor(this.rng() * 0x7fffffff) + 1,
+      };
+      this.residues.push(token);
+      return token;
+    }
+
+    occupiedForSpawn() {
+      const used = new Set(this.residues.map((t) => keyOf(t.pos)));
+      for (const color of [WHITE, BLACK]) {
+        for (const p of this.pure[color]) used.add(keyOf(p));
+        for (const p of this.slash[color]) used.add(keyOf(p));
+      }
+      return used;
+    }
+
+    spawnRandomResidue() {
+      const used = this.occupiedForSpawn();
+      const candidates = [];
+      for (let x = 2; x <= 8; x++) {
+        for (let y = 4; y <= 9; y++) {
+          if (!used.has(x + "," + y)) candidates.push([x, y]);
+        }
+      }
+      if (!candidates.length) return null;
+      return this.addResidueAt(candidates[Math.floor(this.rng() * candidates.length)]);
+    }
+
+    residueAt(pos) {
+      return this.residues.find((t) => keyOf(t.pos) === keyOf(pos)) || null;
+    }
+
+    collectResidue(pos, color) {
+      const idx = this.residues.findIndex((t) => keyOf(t.pos) === keyOf(pos));
+      if (idx < 0) return null;
+      const token = this.residues[idx];
+      this.residues.splice(idx, 1);
+      this.xp[color] += 1;
+      return token;
+    }
+
+    xpThreshold(color) {
+      return this.cardsDrawn[color] === 0 ? 2 : 3;
+    }
+
+    xpNeeded(color) {
+      return Math.max(0, this.xpThreshold(color) - this.xp[color]);
     }
 
     stateKey() {
@@ -685,6 +909,8 @@ button {
 
     clone(withHistory) {
       const g = Object.create(Game.prototype);
+      g.rng = makeRng(1);
+      g.rng.setState(this.rng.getState());
       g.pure = [
         this.pure[WHITE].map((p) => p.slice()),
         this.pure[BLACK].map((p) => p.slice()),
@@ -704,6 +930,28 @@ button {
       g.winner = this.winner;
       g.endReason = this.endReason;
       g.history = withHistory === false ? {} : Object.assign({}, this.history);
+      g.residues = this.residues.map((t) => ({ id: t.id, pos: t.pos.slice(), seed: t.seed }));
+      g.nextResidueId = this.nextResidueId;
+      g.xp = this.xp.slice();
+      g.cardsDrawn = this.cardsDrawn.slice();
+      g.deck = this.deck.slice();
+      g.discard = this.discard.slice();
+      g.hand = [this.hand[WHITE].slice(), this.hand[BLACK].slice()];
+      g.firstCaptureUsed = this.firstCaptureUsed;
+      g.cardUsed = this.cardUsed;
+      g.phase = this.phase;
+      g.pendingRetreat = this.pendingRetreat
+        ? { color: this.pendingRetreat.color, kind: "slash", idx: this.pendingRetreat.idx, resume: this.pendingRetreat.resume }
+        : null;
+      g.pendingDraw = this.pendingDraw
+        ? {
+            color: this.pendingDraw.color,
+            choices: this.pendingDraw.choices.slice(),
+            threshold: this.pendingDraw.threshold,
+          }
+        : null;
+      g.pendingDiscard = this.pendingDiscard ? { color: this.pendingDiscard.color } : null;
+      g.residueSpawnCounter = this.residueSpawnCounter;
       return g;
     }
 
@@ -774,89 +1022,389 @@ button {
     legalMoves(color, includePass) {
       color = color === undefined ? this.turn : color;
       const moves = [];
-      for (let i = 0; i < this.pivot[color].length; i++) {
-        moves.push(...this.legalMovesFor("pivot", i, color));
-      }
-      for (let i = 0; i < this.pure[color].length; i++) {
-        moves.push(...this.legalMovesFor("pure", i, color));
-      }
-      for (let i = 0; i < this.slash[color].length; i++) {
-        moves.push(...this.legalMovesFor("slash", i, color));
-      }
+      for (let i = 0; i < this.pivot[color].length; i++) moves.push(...this.legalMovesFor("pivot", i, color));
+      for (let i = 0; i < this.pure[color].length; i++) moves.push(...this.legalMovesFor("pure", i, color));
+      for (let i = 0; i < this.slash[color].length; i++) moves.push(...this.legalMovesFor("slash", i, color));
       if (includePass || moves.length === 0) moves.push({ kind: "pass" });
       return moves;
     }
 
-    applyMove(move, recordHistory) {
-      if (this.gameOver) throw new Error("game is already over");
-      recordHistory = recordHistory !== false;
-      const color = this.turn;
+    cardActions(card, color) {
+      color = color === undefined ? this.turn : color;
       const enemy = other(color);
-      const info = { type: move.kind, color, move };
+      const actions = [];
+      if (card === "night") {
+        for (const [kind, arr] of [["pure", this.pure[color]], ["slash", this.slash[color]]]) {
+          for (let idx = 0; idx < arr.length; idx++) {
+            const [x, y] = arr[idx];
+            for (const [dx, dy] of DIRS4) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (nx < 1 || nx > 9 || ny < 1 || ny > 12) continue;
+              const occupant = this.pieceAtSquare([nx, ny]);
+              if (kind === "pure" && occupant) continue;
+              if (kind === "slash" && occupant && occupant.color === color) continue;
+              actions.push({ card: "night", kind, idx, dest: [nx, ny] });
+            }
+          }
+        }
+      } else if (card === "shift") {
+        for (let idx = 0; idx < this.pivot[color].length; idx++) {
+          const [px, py] = this.pivot[color][idx];
+          for (let dx = -2; dx <= 2; dx++) {
+            for (let dy = -2; dy <= 2; dy++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = px + dx;
+              const ny = py + dy;
+              if (nx < 1 || nx > 8 || ny < 1 || ny > 11) continue;
+              if (this.pivotAtPoint([nx, ny])) continue;
+              actions.push({ card: "shift", kind: "pivot", idx, dest: [nx, ny] });
+            }
+          }
+        }
+      } else if (card === "borrow") {
+        for (let idx = 0; idx < this.slash[color].length; idx++) {
+          const origin = this.slash[color][idx];
+          const dests = new Map();
+          for (const [px, py] of this.pivot[enemy]) {
+            for (const sq of adjacentSquares(px, py)) {
+              if (sq[0] === origin[0] && sq[1] === origin[1]) continue;
+              const occupant = this.pieceAtSquare(sq);
+              if (occupant && occupant.color === color) continue;
+              dests.set(keyOf(sq), sq);
+            }
+          }
+          for (const sq of sortDestinations(dests.values())) {
+            actions.push({ card: "borrow", kind: "slash", idx, dest: sq });
+          }
+        }
+      } else if (card === "flip") {
+        for (let idx = 0; idx < this.slash[color].length; idx++) {
+          const [x, y] = this.slash[color][idx];
+          for (const [dx, dy] of DIRS4) {
+            const sq = [x + dx, y + dy];
+            if (this.marks[keyOf(sq)] === enemy) actions.push({ card: "flip", target: sq, by: idx });
+          }
+        }
+      } else if (card === "hunt") {
+        for (let idx = 0; idx < this.slash[color].length; idx++) {
+          const [x, y] = this.slash[color][idx];
+          for (const [dx, dy] of DIRS4) {
+            const sq = [x + dx, y + dy];
+            const victim = this.pieceAtSquare(sq);
+            if (victim && victim.color === enemy && victim.kind !== "pivot") {
+              actions.push({ card: "hunt", target: sq, by: idx });
+            }
+          }
+        }
+      }
+      return actions;
+    }
 
+    runDraw(color) {
+      const choices = [];
+      while (choices.length < 3 && (this.deck.length || this.discard.length)) {
+        if (!this.deck.length) {
+          this.deck = this.discard.slice();
+          this.discard = [];
+          this.shuffle(this.deck);
+        }
+        choices.push(this.deck.pop());
+      }
+      if (!choices.length) return null;
+      this.pendingDraw = { color, choices, threshold: this.xpThreshold(color) };
+      this.phase = "draw";
+      return this.pendingDraw;
+    }
+
+    resetAfterCapture(color, kind, idx, captured) {
+      if (kind === "slash" && captured && !this.firstCaptureUsed) {
+        this.firstCaptureUsed = true;
+        return true;
+      }
+      return false;
+    }
+
+    retreatOptionsFor(color, idx) {
+      if (idx < 0 || idx >= this.slash[color].length) return [];
+      const [x, y] = this.slash[color][idx];
+      const out = [];
+      for (const [dx, dy] of DIRS4) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 1 || nx > 9 || ny < 1 || ny > 12) continue;
+        if (this.pieceAtSquare([nx, ny])) continue;
+        out.push([nx, ny]);
+      }
+      return out;
+    }
+
+    retreatOptions() {
+      if (!this.pendingRetreat) return [];
+      return this.retreatOptionsFor(this.pendingRetreat.color, this.pendingRetreat.idx);
+    }
+
+    pendingRetreatAfterCapture(color, slashIdx, resume, live) {
+      if (!live) return false;
+      if (!this.retreatOptionsFor(color, slashIdx).length) return false;
+      this.pendingRetreat = { color, kind: "slash", idx: slashIdx, resume };
+      this.phase = "retreat";
+      return true;
+    }
+
+    squareMoveEffect(color, kind, idx, dest) {
+      const enemy = other(color);
+      const arr = kind === "pure" ? this.pure[color] : this.slash[color];
+      const origin = arr[idx];
+      let captured = null;
+      if (kind === "slash") {
+        const victim = this.pieceAtSquare(dest);
+        if (victim && victim.color === enemy) {
+          const varr = victim.kind === "pure" ? this.pure[victim.color] : this.slash[victim.color];
+          captured = { color: victim.color, kind: victim.kind, pos: dest.slice() };
+          varr.splice(victim.idx, 1);
+        }
+      }
+      const dk = keyOf(dest);
+      if (this.marks[dk] !== undefined && this.marks[dk] !== color) this.marks[dk] = color;
+      if (kind === "pure") this.marks[keyOf(origin)] = color;
+      arr[idx] = dest.slice();
+      const residue = this.collectResidue(dest, color);
+      this.passStreak = 0;
+      return { origin, dest, captured, residue };
+    }
+
+    pivotMoveEffect(color, idx, dest) {
+      const origin = this.pivot[color][idx];
+      this.pivot[color][idx] = dest.slice();
+      this.passStreak = 0;
+      return { origin, dest };
+    }
+
+    applyMoveCore(move, live) {
+      const color = this.turn;
+      const info = { type: move.kind, color, move };
+      let firstCapture = false;
+      let slashIdx = null;
       if (move.kind === "pass") {
         this.passStreak += 1;
         info.passStreak = this.passStreak;
       } else if (move.kind === "pivot") {
-        const origin = this.pivot[color][move.idx];
-        this.pivot[color][move.idx] = move.dest.slice();
-        this.passStreak = 0;
-        info.origin = origin;
+        info.origin = this.pivot[color][move.idx];
         info.dest = move.dest;
+        this.pivotMoveEffect(color, move.idx, move.dest);
       } else if (move.kind === "pure" || move.kind === "slash") {
-        const arr = move.kind === "pure" ? this.pure[color] : this.slash[color];
-        const origin = arr[move.idx];
-        const dest = move.dest;
-        let captured = null;
-        if (move.kind === "slash") {
-          const victim = this.pieceAtSquare(dest);
-          if (victim && victim.color === enemy) {
-            const varr = victim.kind === "pure" ? this.pure[victim.color] : this.slash[victim.color];
-            captured = { color: victim.color, kind: victim.kind, pos: dest.slice() };
-            varr.splice(victim.idx, 1);
-          }
-        }
-        const destKey = keyOf(dest);
-        if (this.marks[destKey] !== undefined && this.marks[destKey] !== color) {
-          this.marks[destKey] = color;
-        }
-        if (move.kind === "pure") {
-          this.marks[keyOf(origin)] = color;
-        }
-        arr[move.idx] = dest.slice();
-        this.passStreak = 0;
-        info.origin = origin;
-        info.dest = dest;
-        info.captured = captured;
+        const res = this.squareMoveEffect(color, move.kind, move.idx, move.dest);
+        info.origin = res.origin;
+        info.dest = res.dest;
+        info.captured = res.captured;
+        info.residue = res.residue;
+        firstCapture = this.resetAfterCapture(color, move.kind, move.idx, res.captured);
+        if (move.kind === "slash") slashIdx = move.idx;
       } else {
         throw new Error("unknown move " + JSON.stringify(move));
       }
-
-      this.turn = enemy;
-      const count = recordHistory ? this.recordState() : null;
-      this.checkTerminal(count);
+      info.firstCapture = firstCapture;
+      if (!live) {
+        this.turn = other(color);
+        this.cardUsed = false;
+        this.phase = "action";
+        this.checkTerminal(null);
+        info.gameOver = this.gameOver;
+        return info;
+      }
+      this.checkTerminal(null);
+      if (this.gameOver) {
+        info.gameOver = true;
+        return info;
+      }
+      if (firstCapture && slashIdx !== null) {
+        if (this.pendingRetreatAfterCapture(color, slashIdx, "end", true)) {
+          info.gameOver = false;
+          return info;
+        }
+      }
+      this.finishTurn(color);
       info.gameOver = this.gameOver;
+      return info;
+    }
+
+    applyMove(move) {
+      if (this.gameOver) throw new Error("game is already over");
+      if (this.phase !== "action") throw new Error("cannot move during a bonus phase");
+      return this.applyMoveCore(move, true);
+    }
+
+    applyMoveFast(move) {
+      return this.applyMoveCore(move, false);
+    }
+
+    applyCardAction(action, search) {
+      if (this.gameOver) throw new Error("game is already over");
+      if (!search && this.phase !== "action") throw new Error("cannot play a card during a bonus phase");
+      if (!search && this.cardUsed) throw new Error("a card was already played this turn");
+      const card = action.card;
+      const color = this.turn;
+      if (!search && !this.hand[color].includes(card)) throw new Error("card not in hand");
+      const hi = this.hand[color].indexOf(card);
+      if (hi >= 0) this.hand[color].splice(hi, 1);
+      this.cardUsed = true;
+      this.discard.push(card);
+      const enemy = other(color);
+      const info = { type: "card", card, color, action };
+      let firstCapture = false;
+      let slashIdx = null;
+      let movedKind = null;
+      if (card === "night" || card === "borrow") {
+        const res = this.squareMoveEffect(color, action.kind, action.idx, action.dest);
+        info.origin = res.origin;
+        info.dest = res.dest;
+        info.captured = res.captured;
+        info.residue = res.residue;
+        movedKind = action.kind;
+        firstCapture = this.resetAfterCapture(color, action.kind, action.idx, res.captured);
+        if (action.kind === "slash") slashIdx = action.idx;
+        info.effect = "move";
+      } else if (card === "shift") {
+        const res = this.pivotMoveEffect(color, action.idx, action.dest);
+        info.origin = res.origin;
+        info.dest = res.dest;
+        movedKind = "pivot";
+        info.effect = "move";
+      } else if (card === "flip") {
+        this.marks[keyOf(action.target)] = color;
+        info.target = action.target;
+        info.effect = "flip";
+      } else if (card === "hunt") {
+        const victim = this.pieceAtSquare(action.target);
+        if (victim && victim.color === enemy) {
+          const varr = victim.kind === "pure" ? this.pure[victim.color] : this.slash[victim.color];
+          varr.splice(victim.idx, 1);
+          info.captured = { color: victim.color, kind: victim.kind, pos: action.target.slice() };
+          info.target = action.target;
+          info.effect = "hunt";
+          slashIdx = action.by;
+          firstCapture = this.resetAfterCapture(color, "slash", action.by, info.captured);
+        }
+      } else {
+        throw new Error("unknown card " + card);
+      }
+      info.movedKind = movedKind;
+      info.firstCapture = firstCapture;
+      this.checkTerminal(null);
+      if (this.gameOver) {
+        info.gameOver = true;
+        return info;
+      }
+      info.gameOver = false;
+      if (!search && firstCapture && slashIdx !== null) {
+        if (this.pendingRetreatAfterCapture(color, slashIdx, "action", true)) return info;
+      }
+      return info;
+    }
+
+    applyCardActionFast(action) {
+      return this.applyCardAction(action, true);
+    }
+
+    finishTurn(color) {
+      if (this.gameOver) return;
+      if (this.xp[color] >= this.xpThreshold(color) && this.runDraw(color) !== null) return;
+      this.switchTurn(color);
+    }
+
+    switchTurn(color) {
+      if (this.gameOver) return;
+      this.turn = other(color);
+      this.cardUsed = false;
+      this.phase = "action";
+      this.pendingRetreat = null;
+      this.pendingDraw = null;
+      this.pendingDiscard = null;
+      this.residueSpawnCounter += 1;
+      if (this.residueSpawnCounter >= 4) {
+        this.residueSpawnCounter = 0;
+        if (this.residues.length < 3) this.spawnRandomResidue();
+      }
+      const count = this.recordState();
+      this.checkTerminal(count);
+    }
+
+    resolveRetreat(dest, search) {
+      const pending = this.pendingRetreat;
+      if (!pending) throw new Error("no pending retreat");
+      const color = pending.color;
+      const idx = pending.idx;
+      const info = { type: "retreat", color, dest: dest || null };
+      if (dest) {
+        const options = this.retreatOptionsFor(color, idx);
+        if (!options.some((o) => o[0] === dest[0] && o[1] === dest[1])) throw new Error("illegal retreat destination");
+        const origin = this.slash[color][idx];
+        const dk = keyOf(dest);
+        if (this.marks[dk] !== undefined && this.marks[dk] !== color) this.marks[dk] = color;
+        this.slash[color][idx] = dest.slice();
+        this.passStreak = 0;
+        info.residue = this.collectResidue(dest, color);
+        info.origin = origin;
+      }
+      this.pendingRetreat = null;
+      this.phase = "action";
+      if (search) return info;
+      if (pending.resume === "end") this.finishTurn(color);
+      return info;
+    }
+
+    resolveDraw(index) {
+      const pending = this.pendingDraw;
+      if (!pending || this.phase !== "draw") throw new Error("no pending draw");
+      if (index < 0 || index >= pending.choices.length) throw new Error("bad draw index");
+      const color = pending.color;
+      const threshold = pending.threshold;
+      const card = pending.choices[index];
+      const rest = pending.choices.filter((_, i) => i !== index);
+      if (rest.length) this.deck.unshift(...rest);
+      this.hand[color].push(card);
+      this.xp[color] -= threshold;
+      this.cardsDrawn[color] += 1;
+      this.pendingDraw = null;
+      const info = { type: "draw", color, card };
+      if (this.hand[color].length > 2) {
+        this.pendingDiscard = { color };
+        this.phase = "discard";
+        return info;
+      }
+      this.finishTurn(color);
+      return info;
+    }
+
+    resolveDiscard(index) {
+      const pending = this.pendingDiscard;
+      if (!pending || this.phase !== "discard") throw new Error("no pending discard");
+      const color = pending.color;
+      if (index < 0 || index >= this.hand[color].length) throw new Error("bad discard index");
+      const card = this.hand[color].splice(index, 1)[0];
+      this.discard.push(card);
+      this.pendingDiscard = null;
+      const info = { type: "discard", color, card };
+      this.finishTurn(color);
       return info;
     }
 
     checkTerminal(keyCount) {
       let reason = "";
-      if (this.pure[WHITE].length === 0 && this.pure[BLACK].length === 0) {
-        reason = "双方铭罪尽灭";
-      } else if (this.pure[WHITE].length === 0) {
-        reason = "白庭铭罪尽灭";
-      } else if (this.pure[BLACK].length === 0) {
-        reason = "黑庭铭罪尽灭";
-      } else if (this.slash[WHITE].length === 0 && this.slash[BLACK].length === 0) {
-        reason = "双方断罪尽灭";
-      } else if (this.passStreak >= 2) {
-        reason = "双方连续静默";
-      } else if (keyCount !== null && keyCount >= 3) {
-        reason = "同一局面第三次出现";
-      }
+      if (!this.pure[WHITE].length && !this.pure[BLACK].length) reason = "双方铭罪尽灭";
+      else if (!this.pure[WHITE].length) reason = "白庭铭罪尽灭";
+      else if (!this.pure[BLACK].length) reason = "黑庭铭罪尽灭";
+      else if (!this.slash[WHITE].length && !this.slash[BLACK].length) reason = "双方断罪尽灭";
+      else if (this.passStreak >= 2) reason = "双方连续静默";
+      else if (keyCount !== null && keyCount !== undefined && keyCount >= 3) reason = "同一局面第三次出现";
       if (reason) {
         this.gameOver = true;
         this.endReason = reason;
+        this.pendingRetreat = null;
+        this.pendingDraw = null;
+        this.pendingDiscard = null;
+        if (["retreat", "draw", "discard"].includes(this.phase)) this.phase = "action";
         const [w, b] = this.markCounts();
         this.winner = w > b ? WHITE : (b > w ? BLACK : null);
       }
@@ -882,7 +1430,7 @@ button {
       const lost = [];
       if (this.pure[WHITE].length === 0) lost.push(WHITE);
       if (this.pure[BLACK].length === 0) lost.push(BLACK);
-      if (lost.length === 1 && this.winner === lost[0] && this.endReason.indexOf("铭罪尽灭") !== -1) {
+      if (lost.length === 1 && this.winner === lost[0] && this.endReason.includes("铭罪尽灭")) {
         text += "遗言规则：失去全部铭罪的一方仍凭罪痕获胜。";
       }
       return text;
@@ -899,7 +1447,7 @@ button {
       let best = [];
       for (const move of moves) {
         const g1 = game.clone(false);
-        g1.applyMove(move, false);
+        g1.applyMoveFast(move);
         const score = this.evaluate(g1);
         const better = bestScore === null || (color === WHITE ? score > bestScore : score < bestScore);
         if (better) {
@@ -910,6 +1458,94 @@ button {
         }
       }
       return best[Math.floor(Math.random() * best.length)];
+    }
+
+    chooseCardAction(game) {
+      if (game.gameOver || game.cardUsed || !game.hand[game.turn].length) return null;
+      const color = game.turn;
+      const actions = [];
+      const seen = new Set();
+      for (const card of Array.from(new Set(game.hand[color]))) {
+        for (const action of game.cardActions(card, color)) {
+          const k = JSON.stringify(action);
+          if (!seen.has(k)) {
+            seen.add(k);
+            actions.push(action);
+          }
+        }
+      }
+      if (!actions.length) return null;
+      let bestScore = this.evaluate(game);
+      let bestAction = null;
+      for (const action of actions) {
+        const g1 = game.clone(false);
+        try {
+          g1.applyCardActionFast(action);
+        } catch (e) {
+          continue;
+        }
+        const score = this.evaluate(g1);
+        const better = color === WHITE ? score > bestScore : score < bestScore;
+        if (better) {
+          bestScore = score;
+          bestAction = action;
+        }
+      }
+      return bestAction;
+    }
+
+    chooseRetreat(game) {
+      const pending = game.pendingRetreat;
+      if (!pending) return null;
+      const color = pending.color;
+      const options = [null].concat(game.retreatOptions());
+      let bestScore = null;
+      let bestDest = null;
+      for (const dest of options) {
+        const g1 = game.clone(false);
+        try {
+          g1.resolveRetreat(dest, true);
+        } catch (e) {
+          continue;
+        }
+        const score = this.evaluate(g1);
+        const better = bestScore === null || (color === WHITE ? score > bestScore : score < bestScore);
+        if (better) {
+          bestScore = score;
+          bestDest = dest;
+        }
+      }
+      return bestDest;
+    }
+
+    chooseDraw(game) {
+      const pending = game.pendingDraw;
+      if (!pending || !pending.choices.length) return 0;
+      let best = 0;
+      let bestPriority = -1;
+      pending.choices.forEach((card, i) => {
+        const p = CARD_PRIORITY[card] || 0;
+        if (p > bestPriority) {
+          bestPriority = p;
+          best = i;
+        }
+      });
+      return best;
+    }
+
+    chooseDiscard(game) {
+      const cards = game.hand[game.turn];
+      if (!cards.length) return 0;
+      let best = 0;
+      let bestPriority = Infinity;
+      cards.forEach((card, i) => {
+        const p = CARD_PRIORITY[card] || 0;
+        if (p < bestPriority) {
+          bestPriority = p;
+          best = i;
+        }
+      });
+      return best;
     }
 
     evaluate(game) {
@@ -923,6 +1559,15 @@ button {
       let value = markDiff * 40;
       value += (game.pure[WHITE].length - game.pure[BLACK].length) * 450;
       value += (game.slash[WHITE].length - game.slash[BLACK].length) * 160;
+      value += (game.xp[WHITE] - game.xp[BLACK]) * 55;
+      value += (game.hand[WHITE].length - game.hand[BLACK].length) * 24;
+      for (const token of game.residues) {
+        const [wx, wy] = token.pos;
+        const dw = Math.min(...game.pure[WHITE].concat(game.slash[WHITE]).map((p) => Math.abs(p[0] - wx) + Math.abs(p[1] - wy)), 99);
+        const db = Math.min(...game.pure[BLACK].concat(game.slash[BLACK]).map((p) => Math.abs(p[0] - wx) + Math.abs(p[1] - wy)), 99);
+        if (dw < db) value += 26;
+        else if (db < dw) value -= 26;
+      }
       const [wp, ws] = Bot.threatened(game, WHITE);
       const [bp, bs] = Bot.threatened(game, BLACK);
       value -= wp * 100 + ws * 30;
@@ -932,7 +1577,7 @@ button {
 
     static threatened(game, color) {
       const enemy = other(color);
-      if (game.slash[enemy].length === 0) return [0, 0];
+      if (!game.slash[enemy].length) return [0, 0];
       const danger = new Set();
       for (const [px, py] of game.pivot[enemy]) {
         for (const sq of adjacentSquares(px, py)) danger.add(keyOf(sq));
@@ -945,7 +1590,10 @@ button {
     }
   }
 
-  const api = { Game, Bot, WHITE, BLACK, COLOR_NAMES, adjacentSquares };
+  const api = {
+    Game, Bot, WHITE, BLACK, COLOR_NAMES, KIND_NAMES,
+    CARD_NAMES, CARD_DESCRIPTIONS, adjacentSquares,
+  };
   global.ZuiyeCore = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -955,7 +1603,7 @@ button {
   "use strict";
 
   const Core = window.ZuiyeCore;
-  const { Game, Bot, WHITE, BLACK } = Core;
+  const { Game, Bot, WHITE, BLACK, CARD_NAMES, CARD_DESCRIPTIONS } = Core;
   const COLOR_NAMES = { 0: "白庭", 1: "黑庭" };
   const KIND_NAMES = { pure: "铭罪魔女", pivot: "枢罪魔女", slash: "断罪魔女" };
 
@@ -972,6 +1620,13 @@ button {
   const INK = "#2A211C";
   const LEGAL = "#3A9A70";
   const LEGAL_CAPTURE = "#C14A38";
+  const CARD_COLOR = "#C79BE8";
+  const RETREAT_COLOR = "#7EC8D6";
+  const ROOT_COLOR = "#BFA87C";
+  const ROOT_GRAY = "#8C8983";
+  const FLOWER_MAIN = "#F8EEDB";
+  const FLOWER_CORE = "#A97A3F";
+  const DUST_COLOR = "#9A9791";
   const WOOD_TOP = "#6B462E";
   const WOOD_SIDE_LIGHT = "#5A3C28";
   const WOOD_SIDE_DARK = "#3A271B";
@@ -989,9 +1644,13 @@ button {
   const CANVAS_W = 540;
   const CANVAS_H = 690;
   const BASE_PITCH = (20.0 * Math.PI) / 180;
-  const MOUSE_PITCH = (2.4 * Math.PI) / 180;
-  const MOUSE_YAW = (3.8 * Math.PI) / 180;
-  const MOUSE_ROLL = (0.7 * Math.PI) / 180;
+  const MOUSE_PITCH = (3.2 * Math.PI) / 180;
+  const MOUSE_YAW = 0.0;
+  const MOUSE_ROLL = (1.0 * Math.PI) / 180;
+  const SPRING_K = 62.0;
+  const SPRING_C = 11.0;
+  const RESIDUE_RADIUS = 2.35;
+  const RESIDUE_FX_DUR = 1.35;
   const CAM_D = 20.5;
   const FOCAL = 1000.0;
   const VIEW_CX = 270.0;
@@ -1034,12 +1693,14 @@ button {
     shake: null,
     tiltX: 0,
     tiltY: 0,
+    tiltVX: 0,
+    tiltVY: 0,
     targetX: 0,
     targetY: 0,
     lastTick: 0,
     rafId: null,
     moveCount: 0,
-    eventText: "白庭先行。点击棋子拾起，再点发光落点放下。",
+    eventText: "白庭先行。点击棋子拾起，再点发光落点放下；残响可抽罪契。",
     paused: false,
     autoTimer: null,
     sessionId: 0,
@@ -1047,17 +1708,28 @@ button {
     cam: null,
     soundEnabled: true,
     lastDropSound: 0,
+    cardMode: null,
+    residueGeom: new Map(),
+    residueFX: [],
+    polyOpen: false,
   };
 
   const turnEl = document.getElementById("turn");
   const scoreEl = document.getElementById("score");
   const advEl = document.getElementById("adv");
   const countsEl = document.getElementById("counts");
+  const xpEl = document.getElementById("xp");
   const eventEl = document.getElementById("event");
+  const handTitleEl = document.getElementById("handTitle");
+  const handBtns = [document.getElementById("hand0"), document.getElementById("hand1")];
   const passBtn = document.getElementById("passBtn");
   const pauseBtn = document.getElementById("pauseBtn");
   const soundBtn = document.getElementById("soundBtn");
   const rulesModal = document.getElementById("rulesModal");
+  const polyModal = document.getElementById("polyModal");
+  const polyTitle = document.getElementById("polyTitle");
+  const polySub = document.getElementById("polySub");
+  const polyChoices = document.getElementById("polyChoices");
   const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
 
   // --------------------------------------------------------------- helpers
@@ -1134,10 +1806,11 @@ button {
   }
 
   function setCamera(now) {
+    // Pressing tilt: no yaw; the board leans down under the pointer.
     const sh = shakeValues(now);
-    const yaw = -state.tiltX * MOUSE_YAW + sh.yaw;
-    const pitch = BASE_PITCH - state.tiltY * MOUSE_PITCH + sh.pitch;
-    const roll = state.tiltX * MOUSE_ROLL + sh.roll;
+    const yaw = sh.yaw;
+    const pitch = BASE_PITCH + state.tiltY * MOUSE_PITCH + sh.pitch;
+    const roll = -state.tiltX * MOUSE_ROLL + sh.roll;
     state.cam = {
       cyaw: Math.cos(yaw), syaw: Math.sin(yaw),
       cpitch: Math.cos(pitch), spitch: Math.sin(pitch),
@@ -1276,6 +1949,18 @@ button {
   }
 
   function drawLegalMarkers() {
+    const g = state.game;
+    if (g.phase === "retreat" && g.pendingRetreat) {
+      for (const sq of g.retreatOptions()) {
+        const [wx, wy] = worldOf(WHITE, "pure", sq);
+        ring3(wx, wy, 0.22, 0.045, RETREAT_COLOR, 2);
+      }
+      return;
+    }
+    if (state.cardMode && isHumanTurn()) {
+      drawCardMarkers();
+      return;
+    }
     if (!state.selected || !isHumanTurn()) return;
     for (const move of selectedMoves()) {
       if (move.kind === "pivot") {
@@ -1284,22 +1969,62 @@ button {
         continue;
       }
       const [wx, wy] = worldOf(WHITE, "pure", move.dest);
-      const occupant = state.game.pieceAtSquare(move.dest);
-      const capture = !!occupant && occupant.color !== state.game.turn;
+      const occupant = g.pieceAtSquare(move.dest);
+      const capture = !!occupant && occupant.color !== g.turn;
       ring3(wx, wy, capture ? 0.43 : 0.22, 0.04, capture ? LEGAL_CAPTURE : LEGAL, capture ? 2.5 : 2);
     }
   }
 
+  function drawCardMarkers() {
+    const mode = state.cardMode;
+    if (!mode) return;
+    if (mode.stage === "source") {
+      for (const [kind, idx] of cardSourceMarkers(mode.actions)) {
+        const arr = kind === "pivot" ? state.game.pivot[state.game.turn] : (kind === "pure" ? state.game.pure[state.game.turn] : state.game.slash[state.game.turn]);
+        if (idx < 0 || idx >= arr.length) continue;
+        const [wx, wy] = worldOf(WHITE, kind, arr[idx]);
+        ring3(wx, wy, kind === "pivot" ? 0.38 : 0.44, 0.052, CARD_COLOR, 2.5);
+      }
+      return;
+    }
+    const seen = new Set();
+    for (const action of mode.actions) {
+      const target = action.target || action.dest;
+      if (!target) continue;
+      const k = keyOf(WHITE, "x", target);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (action.card === "shift" || action.kind === "pivot") {
+        const [wx, wy] = worldOf(WHITE, "pivot", target);
+        ring3(wx, wy, 0.18, 0.04, CARD_COLOR, 2);
+        continue;
+      }
+      const [wx, wy] = worldOf(WHITE, "pure", target);
+      const occupant = state.game.pieceAtSquare(target);
+      const capture = !!occupant && occupant.color !== state.game.turn;
+      ring3(wx, wy, capture ? 0.43 : 0.23, 0.045, capture ? LEGAL_CAPTURE : CARD_COLOR, capture ? 2.5 : 2);
+    }
+  }
+
   function drawSelectionRing() {
+    const g = state.game;
+    if (g.phase === "retreat" && g.pendingRetreat) {
+      const p = g.pendingRetreat;
+      if (p.idx >= 0 && p.idx < g.slash[p.color].length) {
+        const [wx, wy] = worldOf(WHITE, "pure", g.slash[p.color][p.idx]);
+        ring3(wx, wy, 0.44, 0.052, RETREAT_COLOR, 2);
+      }
+      return;
+    }
     if (!state.selected || !isHumanTurn()) return;
     const { kind, idx } = state.selected;
     if (kind === "pivot") {
-      const pos = state.game.pivot[state.game.turn][idx];
+      const pos = g.pivot[g.turn][idx];
       const [wx, wy] = worldOf(WHITE, "pivot", pos);
       ring3(wx, wy, 0.38, 0.05, GOLD, 2);
     } else {
-      const arr = kind === "pure" ? state.game.pure : state.game.slash;
-      const [wx, wy] = worldOf(WHITE, kind, arr[state.game.turn][idx]);
+      const arr = kind === "pure" ? g.pure : g.slash;
+      const [wx, wy] = worldOf(WHITE, kind, arr[g.turn][idx]);
       ring3(wx, wy, 0.44, 0.05, GOLD, 2);
     }
   }
@@ -1532,6 +2257,240 @@ button {
     for (const it of anims) drawPiece3D(it.a.color, it.a.kind, it.a.wx, it.a.wy, it.z, it.alpha);
   }
 
+  // --------------------------------------------------------------- 残响 artwork
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function mixHex(a, b, t) {
+    const pa = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)];
+    const pb = [parseInt(b.slice(1, 3), 16), parseInt(b.slice(3, 5), 16), parseInt(b.slice(5, 7), 16)];
+    const p = pa.map((v, i) => Math.round(v + (pb[i] - v) * t));
+    return "#" + p.map((v) => v.toString(16).padStart(2, "0")).join("");
+  }
+
+  function residueGeometry(token) {
+    const key = token.id + ":" + token.seed;
+    if (state.residueGeom.has(key)) return state.residueGeom.get(key);
+    const rng = mulberry32(token.seed);
+    const [wx, wy] = worldOf(WHITE, "pure", token.pos);
+    function clampPoint(x, y) {
+      let dx = x - wx;
+      let dy = y - wy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > RESIDUE_RADIUS) {
+        const k = RESIDUE_RADIUS / dist;
+        x = wx + dx * k;
+        y = wy + dy * k;
+      }
+      x = clamp(x, -BOARD_IN_X + 0.08, BOARD_IN_X - 0.08);
+      y = clamp(y, -BOARD_IN_Y + 0.08, BOARD_IN_Y - 0.08);
+      return [x, y];
+    }
+    const paths = [];
+    const mainCount = 7;
+    for (let i = 0; i < mainCount; i++) {
+      let angle = (2 * Math.PI * i) / mainCount + (rng() - 0.5) * 0.44;
+      const length = 1.65 + rng() * (RESIDUE_RADIUS - 1.65);
+      const steps = 6 + Math.floor(rng() * 4);
+      let x = wx;
+      let y = wy;
+      const pts = [[wx, wy]];
+      for (let k = 0; k < steps; k++) {
+        angle += (rng() - 0.5) * 0.30;
+        x += Math.cos(angle) * length / steps;
+        y += Math.sin(angle) * length / steps;
+        [x, y] = clampPoint(x, y);
+        pts.push([x, y]);
+      }
+      paths.push({ pts, kind: "main", delay: 0.06 + 0.26 * i / mainCount });
+      for (let k = 1; k < steps - 1; k++) {
+        const frac = k / steps;
+        if (frac > 0.64) continue;
+        const chance = frac < 0.34 ? 0.62 : 0.28;
+        if (rng() < chance) {
+          let [bx, by] = pts[k];
+          let ba = angle + (rng() < 0.5 ? -1 : 1) * (0.38 + rng() * 0.62);
+          const blen = (0.18 + rng() * 0.34) * (1.12 - frac);
+          const bsteps = 2 + Math.floor(rng() * 3);
+          const bpts = [[bx, by]];
+          for (let q = 0; q < bsteps; q++) {
+            ba += (rng() - 0.5) * 0.4;
+            bx += Math.cos(ba) * blen / bsteps;
+            by += Math.sin(ba) * blen / bsteps;
+            [bx, by] = clampPoint(bx, by);
+            bpts.push([bx, by]);
+          }
+          paths.push({ pts: bpts, kind: "branch", delay: 0.10 + 0.38 * frac + rng() * 0.06 });
+        }
+      }
+    }
+    for (let i = 0; i < 5; i++) {
+      let a = rng() * 2 * Math.PI;
+      const length = 0.25 + rng() * 0.45;
+      let x = wx;
+      let y = wy;
+      const pts = [[wx, wy]];
+      for (let k = 0; k < 3; k++) {
+        a += (rng() - 0.5) * 0.6;
+        x += Math.cos(a) * length / 3;
+        y += Math.sin(a) * length / 3;
+        [x, y] = clampPoint(x, y);
+        pts.push([x, y]);
+      }
+      paths.push({ pts, kind: "fine", delay: 0.08 + rng() * 0.2 });
+    }
+    const petals = [];
+    const n = 5;
+    const base = rng() * 2 * Math.PI;
+    for (let i = 0; i < n; i++) {
+      petals.push({
+        angle: base + 2 * Math.PI * i / n + (rng() - 0.5) * 0.24,
+        length: 0.21 + rng() * 0.06,
+        width: 0.08 + rng() * 0.03,
+      });
+    }
+    const geom = { center: [wx, wy], paths, petals };
+    state.residueGeom.set(key, geom);
+    return geom;
+  }
+
+  function startResidueFX(token) {
+    const geom = residueGeometry(token);
+    const rng = mulberry32(token.seed ^ 0x5a17);
+    const dust = [];
+    for (let i = 0; i < 26; i++) {
+      const path = geom.paths[Math.floor(rng() * geom.paths.length)];
+      const [px, py] = path.pts[Math.floor(rng() * path.pts.length)];
+      const a = rng() * 2 * Math.PI;
+      const speed = 0.14 + rng() * 0.34;
+      dust.push({
+        x: px, y: py, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+        delay: 0.12 + rng() * 0.43, life: 0.28 + rng() * 0.22,
+        size: 1.0 + rng() * 1.3,
+      });
+    }
+    state.residueFX.push({ geom, t0: performance.now(), dur: RESIDUE_FX_DUR * 1000, dust });
+    ensureLoop();
+  }
+
+  function drawFlower(center, petals, z, scale, color, outline, core, alpha) {
+    const [cx, cy] = center;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (const petal of petals) {
+      const a = petal.angle;
+      const length = petal.length * scale;
+      const width = petal.width * scale;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const bx = cx + ca * 0.018 * scale;
+      const by = cy + sa * 0.018 * scale;
+      const tx = cx + ca * length;
+      const ty = cy + sa * length;
+      const mid = length * 0.47;
+      const lx = cx + ca * mid - sa * width;
+      const ly = cy + sa * mid + ca * width;
+      const rx = cx + ca * mid + sa * width;
+      const ry = cy + sa * mid - ca * width;
+      polygon([[bx, by, z], [lx, ly, z], [tx, ty, z], [rx, ry, z]], color, outline, 1);
+    }
+    if (scale > 0.06) disc3(cx, cy, 0.065 * scale, z + 0.006, core, alpha);
+    ctx.restore();
+  }
+
+  function drawResiduePaths(geom, t = null) {
+    ctx.save();
+    ctx.lineCap = "round";
+    if (t === null) {
+      for (const path of geom.paths) {
+        const alpha = path.kind === "main" ? 0.60 : (path.kind === "branch" ? 0.42 : 0.28);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = ROOT_COLOR;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        path.pts.forEach((p, i) => {
+          const [sx, sy] = project(p[0], p[1], 0.042);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    for (const path of geom.paths) {
+      const local = clamp((t - path.delay) / 0.46, 0, 1);
+      if (local >= 0.999) continue;
+      const color = mixHex(ROOT_COLOR, ROOT_GRAY, smooth(local));
+      const keep = Math.max(2, Math.round(path.pts.length * (1 - 0.9 * smooth(local))));
+      ctx.globalAlpha = (1 - smooth(local) * 0.62) * (path.kind === "main" ? 0.82 : 0.62);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i < keep; i++) {
+        const [sx, sy] = project(path.pts[i][0], path.pts[i][1], 0.042);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawResidues(now) {
+    for (const token of state.game.residues) {
+      const geom = residueGeometry(token);
+      drawResiduePaths(geom);
+      drawFlower(geom.center, geom.petals, 0.056, 1, FLOWER_MAIN, "#8B6A43", FLOWER_CORE, 0.96);
+    }
+    for (const fx of state.residueFX) {
+      const t = (now - fx.t0) / fx.dur;
+      if (t < 0 || t >= 1) continue;
+      drawResiduePaths(fx.geom, t);
+      const ft = smooth(clamp(t / 0.55, 0, 1));
+      if (t < 0.68) {
+        const scale = Math.max(0.04, 1 - 0.82 * ft);
+        drawFlower(
+          fx.geom.center, fx.geom.petals, 0.056, scale,
+          mixHex(FLOWER_MAIN, ROOT_GRAY, ft),
+          mixHex("#8B6A43", "#77736D", ft),
+          mixHex(FLOWER_CORE, ROOT_GRAY, ft),
+          Math.max(0, 1 - smooth(clamp((t - 0.38) / 0.3, 0, 1))),
+        );
+      }
+    }
+  }
+
+  function drawResidueDust(now) {
+    ctx.save();
+    for (const fx of state.residueFX) {
+      const t = (now - fx.t0) / fx.dur;
+      if (t < 0 || t >= 1) continue;
+      for (const p of fx.dust) {
+        const age = t - p.delay;
+        if (age < 0 || age >= p.life) continue;
+        const x = p.x + p.vx * age;
+        const y = p.y + p.vy * age;
+        const z = 0.075 + age * 0.55;
+        const [sx, sy] = project(x, y, z);
+        const size = Math.max(0.8, p.size * (1 - age / p.life));
+        ctx.globalAlpha = Math.max(0, (1 - age / p.life)) * 0.75;
+        ctx.fillStyle = DUST_COLOR;
+        ctx.beginPath();
+        ctx.arc(sx, sy, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   function draw(now) {
     now = now === undefined ? performance.now() : now;
     setCamera(now);
@@ -1542,9 +2501,11 @@ button {
     drawBoardBody();
     drawMarks();
     drawGrid();
+    drawResidues(now);
     drawLegalMarkers();
     drawSelectionRing();
     drawPieces(now);
+    drawResidueDust(now);
   }
 
   // ------------------------------------------------------------- animation
@@ -1559,18 +2520,26 @@ button {
     state.rafId = null;
     const dt = Math.max(0.001, Math.min(0.05, (now - state.lastTick) / 1000));
     state.lastTick = now;
-    const k = 1 - Math.exp(-dt / 0.11);
-    for (const [cur, targetName] of [["tiltX", "targetX"], ["tiltY", "targetY"]]) {
+    for (const [cur, targetName, velName] of [
+      ["tiltX", "targetX", "tiltVX"],
+      ["tiltY", "targetY", "tiltVY"],
+    ]) {
       const diff = state[targetName] - state[cur];
-      if (Math.abs(diff) > 0.0008) state[cur] += diff * k;
-      else state[cur] = state[targetName];
+      state[velName] += (SPRING_K * diff - SPRING_C * state[velName]) * dt;
+      state[cur] += state[velName] * dt;
+      if (Math.abs(state[targetName] - state[cur]) < 0.0008 && Math.abs(state[velName]) < 0.002) {
+        state[cur] = state[targetName];
+        state[velName] = 0;
+      }
     }
     state.anims = state.anims.filter((a) => now - a.t0 < a.dur);
+    state.residueFX = state.residueFX.filter((fx) => now - fx.t0 < fx.dur);
     if (state.shake && now - state.shake.t0 >= state.shake.dur) state.shake = null;
     draw(now);
-    const still = state.anims.length > 0 || !!state.shake
+    const still = state.anims.length > 0 || !!state.shake || state.residueFX.length > 0
       || Math.abs(state.tiltX - state.targetX) > 0.001
-      || Math.abs(state.tiltY - state.targetY) > 0.001;
+      || Math.abs(state.tiltY - state.targetY) > 0.001
+      || Math.abs(state.tiltVX) > 0.004 || Math.abs(state.tiltVY) > 0.004;
     if (still) state.rafId = requestAnimationFrame(tick);
   }
 
@@ -1598,11 +2567,11 @@ button {
     const ny = clamp(wy / 6.0, -1, 1);
     let amp, bounce, dur, sign;
     if (kind === "pickup") {
-      amp = 2.1; bounce = -0.8; dur = 360; sign = -1;
+      amp = 2.5; bounce = -0.9; dur = 360; sign = -1;
     } else if (kind === "drop") {
-      amp = 3.3; bounce = 2.7; dur = 420; sign = 1;
+      amp = 4.0; bounce = 3.2; dur = 420; sign = 1;
     } else {
-      amp = 2.0; bounce = 1.2; dur = 300; sign = 1;
+      amp = 2.3; bounce = 1.4; dur = 300; sign = 1;
     }
     state.shake = { t0: performance.now(), dur: Math.max(120, dur * state.animFactor), nx, ny, amp, bounce, sign };
     ensureLoop();
@@ -1693,14 +2662,6 @@ button {
   }
 
   // -------------------------------------------------------------- game flow
-  function isHumanTurn() {
-    return !state.game.gameOver && humanControls(state.game.turn);
-  }
-
-  function isBotTurn() {
-    return !state.game.gameOver && botControls(state.game.turn);
-  }
-
   function humanControls(color) {
     if (state.mode === "pvp") return true;
     if (state.mode === "human_white") return color === WHITE;
@@ -1715,6 +2676,30 @@ button {
     return true;
   }
 
+  function pendingColor() {
+    const g = state.game;
+    if (g.phase === "retreat" && g.pendingRetreat) return g.pendingRetreat.color;
+    if (g.phase === "draw" && g.pendingDraw) return g.pendingDraw.color;
+    if (g.phase === "discard" && g.pendingDiscard) return g.pendingDiscard.color;
+    return null;
+  }
+
+  function isHumanTurn() {
+    return !state.game.gameOver && state.game.phase === "action" && humanControls(state.game.turn);
+  }
+
+  function isBotTurn() {
+    return !state.game.gameOver && state.game.phase === "action" && botControls(state.game.turn);
+  }
+
+  function needsAuto() {
+    const g = state.game;
+    if (g.gameOver) return false;
+    if (g.phase === "action") return !state.paused && botControls(g.turn);
+    const color = pendingColor();
+    return color !== null && botControls(color);
+  }
+
   function cancelAuto() {
     if (state.autoTimer !== null) {
       clearTimeout(state.autoTimer);
@@ -1723,32 +2708,73 @@ button {
   }
 
   function scheduleBot() {
-    if (state.game.gameOver || state.paused || !isBotTurn()) return;
-    if (state.autoTimer !== null) return;
+    if (state.autoTimer !== null || !needsAuto()) return;
     const token = state.sessionId;
-    const delay = state.mode === "bot_both" ? 35 : 230;
+    const delay = state.game.phase === "action"
+      ? (state.mode === "bot_both" ? 35 : 230)
+      : (state.mode === "bot_both" ? 60 : 180);
     state.autoTimer = setTimeout(() => {
       state.autoTimer = null;
-      if (token !== state.sessionId) return;
-      if (state.game.gameOver || state.paused || !isBotTurn()) return;
-      const move = state.bot.chooseMove(state.game);
-      if (move) doMove(move);
+      autoTick(token);
     }, delay);
+  }
+
+  function autoTick(token) {
+    if (token !== state.sessionId || state.game.gameOver) return;
+    const g = state.game;
+    const color = pendingColor();
+    if (g.phase === "retreat" && color !== null && botControls(color)) {
+      const dest = state.bot.chooseRetreat(g);
+      const info = g.resolveRetreat(dest, false);
+      state.eventText = dest
+        ? COLOR_NAMES[color] + "发动首杀余势，断罪撤离一格。"
+        : COLOR_NAMES[color] + "放弃首杀余势。";
+      animateRetreat(color, dest);
+      handleResidueInfo(info);
+      afterStateChange();
+      return;
+    }
+    if (g.phase === "draw" && color !== null && botControls(color)) {
+      const info = g.resolveDraw(state.bot.chooseDraw(g));
+      state.eventText = COLOR_NAMES[color] + "抽取罪契：" + CARD_NAMES[info.card] + "。";
+      afterStateChange();
+      return;
+    }
+    if (g.phase === "discard" && color !== null && botControls(color)) {
+      const info = g.resolveDiscard(state.bot.chooseDiscard(g));
+      state.eventText = COLOR_NAMES[color] + "弃掉罪契：" + CARD_NAMES[info.card] + "。";
+      afterStateChange();
+      return;
+    }
+    if (g.phase !== "action" || state.paused || !isBotTurn()) return;
+    if (!g.cardUsed && g.hand[g.turn].length) {
+      const action = state.bot.chooseCardAction(g);
+      if (action) {
+        executeCardAction(action);
+        return;
+      }
+    }
+    const move = state.bot.chooseMove(g);
+    if (move) doMove(move);
   }
 
   function newGame() {
     cancelAuto();
+    closePolyModal();
     state.sessionId += 1;
     state.game = new Game();
     state.bot = new Bot();
     state.selected = null;
     state.inHand = null;
+    state.cardMode = null;
     state.anims = [];
     state.shake = null;
+    state.residueGeom = new Map();
+    state.residueFX = [];
     state.moveCount = 0;
     state.paused = false;
     state.animFactor = state.mode === "bot_both" ? 0.38 : 1.0;
-    state.eventText = "白庭先行。点击棋子拾起，再点发光落点放下。";
+    state.eventText = "白庭先行。点击棋子拾起，再点发光落点放下；残响可抽罪契。";
     updateAll();
     scheduleBot();
   }
@@ -1767,16 +2793,97 @@ button {
     const side = COLOR_NAMES[color];
     if (info.type === "pass") return side + "静默，本回合让过。";
     if (info.type === "pivot") return side + "枢罪魔女移动。";
-    if (info.type === "pure") return side + "铭罪魔女移开，原格留下罪痕。";
+    if (info.type === "pure") {
+      return side + "铭罪魔女移开，原格留下罪痕。" + (info.residue ? "并取得一枚残响。" : "");
+    }
     if (info.type === "slash") {
       if (info.captured) {
         const vc = info.captured.color;
         const vk = info.captured.kind === "pure" ? "铭罪" : "断罪";
-        return side + "断罪魔女吃掉" + COLOR_NAMES[vc] + vk + "魔女。";
+        return side + "断罪魔女吃掉" + COLOR_NAMES[vc] + vk + "魔女。" +
+          (info.residue ? "并取得一枚残响。" : "");
       }
-      return side + "断罪魔女移动。";
+      return side + "断罪魔女移动。" + (info.residue ? "并取得一枚残响。" : "");
     }
     return "";
+  }
+
+  function cardEventText(info) {
+    const color = info.color;
+    const side = COLOR_NAMES[color];
+    const name = CARD_NAMES[info.card] || "罪契";
+    const tail = info.residue ? "并取得一枚残响。" : "";
+    if (info.effect === "move") {
+      let d = { pure: "铭罪魔女移开，原格留下罪痕", slash: "断罪魔女移动", pivot: "枢罪魔女移动" }[info.movedKind] || "棋子移动";
+      if (info.captured) {
+        const vc = info.captured.color;
+        const vk = info.captured.kind === "pure" ? "铭罪" : "断罪";
+        d = "断罪魔女吃掉" + COLOR_NAMES[vc] + vk + "魔女";
+      }
+      return side + "打出「" + name + "」：" + d + "。" + tail;
+    }
+    if (info.effect === "flip") return side + "打出「" + name + "」：翻色一枚敌方罪痕。" + tail;
+    if (info.effect === "hunt") {
+      if (info.captured) {
+        const vc = info.captured.color;
+        const vk = info.captured.kind === "pure" ? "铭罪" : "断罪";
+        return side + "打出「" + name + "」：猎杀" + COLOR_NAMES[vc] + vk + "魔女。" + tail;
+      }
+      return side + "打出「" + name + "」。" + tail;
+    }
+    return side + "打出「" + name + "」。" + tail;
+  }
+
+  function handleResidueInfo(info) {
+    if (info && info.residue) startResidueFX(info.residue);
+  }
+
+  function animateRetreat(color, dest) {
+    if (!dest) return;
+    const key = keyOf(color, "slash", dest);
+    removeAnims(key);
+    const [wx, wy] = worldOf(color, "slash", dest);
+    startDrop(color, "slash", key, wx, wy, 320 * state.animFactor);
+    startShake(wx, wy, "return");
+    playSound("drop");
+  }
+
+  function resolveRetreatTo(dest) {
+    const color = pendingColor();
+    const info = state.game.resolveRetreat(dest, false);
+    state.eventText = dest
+      ? (COLOR_NAMES[color] || "白庭") + "发动首杀余势，断罪撤离一格。"
+      : (COLOR_NAMES[color] || "白庭") + "放弃首杀余势。";
+    animateRetreat(color, dest);
+    handleResidueInfo(info);
+    afterStateChange();
+  }
+
+  function executeCardAction(action) {
+    state.cardMode = null;
+    state.selected = null;
+    state.inHand = null;
+    const info = state.game.applyCardAction(action, false);
+    state.eventText = cardEventText(info);
+    if (info.captured) removeAnims(keyOf(info.captured.color, info.captured.kind, info.captured.pos));
+    if (info.effect === "move" && info.movedKind && info.dest) {
+      const key = keyOf(info.color, info.movedKind, info.dest);
+      removeAnims(key);
+      const [wx, wy] = worldOf(info.color, info.movedKind, info.dest);
+      startDrop(info.color, info.movedKind, key, wx, wy, 380 * state.animFactor);
+      startShake(wx, wy, "drop");
+      playSound("drop");
+    } else if (info.effect === "hunt" && info.target) {
+      const [wx, wy] = worldOf(WHITE, "pure", info.target);
+      startShake(wx, wy, "return");
+      playSound("drop");
+    } else if (info.effect === "flip" && info.target) {
+      const [wx, wy] = worldOf(WHITE, "pure", info.target);
+      startShake(wx, wy, "return");
+      playSound("lift");
+    }
+    handleResidueInfo(info);
+    afterStateChange();
   }
 
   function doMove(move) {
@@ -1784,13 +2891,11 @@ button {
     if (oldInHand) removeAnims(oldInHand.key, "pickup");
     state.selected = null;
     state.inHand = null;
+    state.cardMode = null;
     const info = state.game.applyMove(move);
     state.moveCount += 1;
     state.eventText = eventText(info);
-
-    if (info.captured) {
-      removeAnims(keyOf(info.captured.color, info.captured.kind, info.captured.pos));
-    }
+    if (info.captured) removeAnims(keyOf(info.captured.color, info.captured.kind, info.captured.pos));
     if (info.type === "pure" || info.type === "slash" || info.type === "pivot") {
       const key = keyOf(info.color, info.type, info.dest);
       removeAnims(key);
@@ -1800,12 +2905,17 @@ button {
       startShake(wx, wy, "drop");
       playSound("drop");
     }
-    updateAll();
-    scheduleBot();
+    handleResidueInfo(info);
+    afterStateChange();
   }
 
   function passTurn() {
-    if (state.game.gameOver || !isHumanTurn()) return;
+    if (state.game.gameOver || state.polyOpen) return;
+    if (state.game.phase === "retreat") {
+      if (humanControls(pendingColor())) resolveRetreatTo(null);
+      return;
+    }
+    if (!isHumanTurn()) return;
     doMove({ kind: "pass" });
   }
 
@@ -1857,6 +2967,232 @@ button {
     scheduleBot();
   }
 
+  function afterStateChange() {
+    const g = state.game;
+    if (g.phase !== "action" || g.gameOver) state.cardMode = null;
+    updateAll();
+    if (g.gameOver) {
+      closePolyModal();
+      return;
+    }
+    if (g.phase === "draw" && g.pendingDraw && humanControls(g.pendingDraw.color)) {
+      openPolyModal("draw");
+      return;
+    }
+    if (g.phase === "discard" && g.pendingDiscard && humanControls(g.pendingDiscard.color)) {
+      openPolyModal("discard");
+      return;
+    }
+    scheduleBot();
+  }
+
+  function currentPolyChoices() {
+    const g = state.game;
+    if (g.phase === "draw" && g.pendingDraw) return g.pendingDraw.choices;
+    if (g.phase === "discard" && g.pendingDiscard) return g.hand[g.pendingDiscard.color];
+    return [];
+  }
+
+  function openPolyModal(kind) {
+    if (state.polyOpen) return;
+    const g = state.game;
+    let color;
+    let choices;
+    if (kind === "draw") {
+      if (!g.pendingDraw) return;
+      color = g.pendingDraw.color;
+      choices = g.pendingDraw.choices;
+      polyTitle.textContent = COLOR_NAMES[color] + "的残响回响";
+      polySub.textContent = "经验达到门槛：从三张罪契中选择一张加入手牌。";
+    } else {
+      if (!g.pendingDiscard) return;
+      color = g.pendingDiscard.color;
+      choices = g.hand[color];
+      polyTitle.textContent = COLOR_NAMES[color] + "的手牌已满";
+      polySub.textContent = "手牌上限为 2 张：选择一张罪契弃掉。";
+    }
+    polyChoices.innerHTML = "";
+    choices.forEach((card, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "poly-choice";
+      btn.innerHTML = "<strong>「" + CARD_NAMES[card] + "」</strong>  " + CARD_DESCRIPTIONS[card];
+      btn.addEventListener("click", () => {
+        if (kind === "draw") chooseDraw(i);
+        else chooseDiscard(i);
+      });
+      polyChoices.appendChild(btn);
+    });
+    state.polyOpen = true;
+    polyModal.classList.remove("hidden");
+    polyModal.setAttribute("aria-hidden", "false");
+    const first = polyChoices.querySelector("button");
+    if (first) first.focus();
+  }
+
+  function closePolyModal() {
+    state.polyOpen = false;
+    polyModal.classList.add("hidden");
+    polyModal.setAttribute("aria-hidden", "true");
+  }
+
+  function chooseDraw(index) {
+    if (state.game.phase !== "draw" || !state.game.pendingDraw) return;
+    const color = state.game.pendingDraw.color;
+    closePolyModal();
+    const info = state.game.resolveDraw(index);
+    state.eventText = COLOR_NAMES[color] + "选择罪契：" + CARD_NAMES[info.card] + "。";
+    afterStateChange();
+  }
+
+  function chooseDiscard(index) {
+    if (state.game.phase !== "discard" || !state.game.pendingDiscard) return;
+    const color = state.game.pendingDiscard.color;
+    closePolyModal();
+    const info = state.game.resolveDiscard(index);
+    state.eventText = COLOR_NAMES[color] + "弃掉罪契：" + CARD_NAMES[info.card] + "。";
+    afterStateChange();
+  }
+
+  function cancelCardMode() {
+    if (!state.cardMode) return;
+    state.cardMode = null;
+    state.eventText = "已取消罪契。";
+    updateAll();
+  }
+
+  function cardInstruction(card) {
+    if (card === "night") return "夜行：一枚己方铭罪/断罪移到上下左右相邻一格（断罪可吃子）。先点起点，再点目标；右键/Esc 取消。";
+    if (card === "shift") return "移枢：一枚己方枢罪移到横纵 2 格内空点。先点枢罪，再点落点；右键/Esc 取消。";
+    if (card === "borrow") return "借道：一枚己方断罪借敌方枢罪四邻格落子（可吃子，不能吃枢罪）。先点断罪，再点落点；右键/Esc 取消。";
+    if (card === "flip") return "剥痕：翻色一枚与己方断罪相邻的敌方罪痕。点击目标；右键/Esc 取消。";
+    if (card === "hunt") return "猎杀：直接吃掉一枚与己方断罪相邻的敌方铭罪/断罪。先点己方断罪，再点目标；右键/Esc 取消。";
+    return "";
+  }
+
+  function onCardSlot(index) {
+    const g = state.game;
+    if (g.gameOver || g.phase !== "action" || g.cardUsed || !isHumanTurn() || state.polyOpen) return;
+    const hand = g.hand[g.turn];
+    if (index < 0 || index >= hand.length) return;
+    const card = hand[index];
+    if (state.cardMode && state.cardMode.card === card) {
+      cancelCardMode();
+      return;
+    }
+    const actions = g.cardActions(card, g.turn);
+    if (!actions.length) {
+      state.eventText = "「" + CARD_NAMES[card] + "」当前没有合法目标。";
+      state.cardMode = null;
+      updateAll();
+      return;
+    }
+    if (state.inHand) returnInHand(true);
+    state.selected = null;
+    state.cardMode = {
+      card,
+      stage: card === "flip" ? "target" : "source",
+      actions,
+      source: null,
+    };
+    state.eventText = cardInstruction(card);
+    updateAll();
+  }
+
+  function cardSourceKey(action) {
+    if (action.card === "night" || action.card === "borrow") return [action.kind, action.idx];
+    if (action.card === "shift") return ["pivot", action.idx];
+    if (action.card === "hunt") return ["slash", action.by];
+    return null;
+  }
+
+  function cardSourceMarkers(actions) {
+    const seen = [];
+    for (const action of actions) {
+      const key = cardSourceKey(action);
+      if (key && !seen.some((k) => k[0] === key[0] && k[1] === key[1])) seen.push(key);
+    }
+    return seen;
+  }
+
+  function cardSourceActions(card, source) {
+    const out = [];
+    for (const action of state.cardMode.actions) {
+      if (card === "hunt") {
+        if (action.by === source[1]) out.push(action);
+      } else if (action.kind === source[0] && action.idx === source[1]) {
+        out.push(action);
+      }
+    }
+    return out;
+  }
+
+  function findCardActionAt(px, py) {
+    if (!state.cardMode) return null;
+    setCamera(performance.now());
+    let best = null;
+    let bestD2 = null;
+    for (const action of state.cardMode.actions) {
+      let wx, wy, z;
+      if (action.target) {
+        [wx, wy] = worldOf(WHITE, "pure", action.target);
+        z = 0.045;
+      } else if (action.card === "shift" || action.kind === "pivot") {
+        [wx, wy] = worldOf(WHITE, "pivot", action.dest);
+        z = 0.03;
+      } else {
+        [wx, wy] = worldOf(WHITE, "pure", action.dest);
+        z = 0.03;
+      }
+      const [cx, cy] = project(wx, wy, z);
+      const d2 = (px - cx) ** 2 + (py - cy) ** 2;
+      if (d2 <= 26 ** 2 && (bestD2 === null || d2 < bestD2)) {
+        best = action;
+        bestD2 = d2;
+      }
+    }
+    return best;
+  }
+
+  function handleCardClick(px, py) {
+    if (!state.cardMode) return;
+    const mode = state.cardMode;
+    if (mode.stage === "source") {
+      const hit = findPiece(px, py);
+      if (!hit || hit.color !== state.game.turn) return;
+      const source = [hit.kind, hit.idx];
+      const actions = cardSourceActions(mode.card, source);
+      if (!actions.length) return;
+      mode.stage = "target";
+      mode.source = source;
+      mode.actions = actions;
+      state.eventText = cardInstruction(mode.card);
+      updateAll();
+      return;
+    }
+    const action = findCardActionAt(px, py);
+    if (action) executeCardAction(action);
+  }
+
+  function handleRetreatClick(px, py) {
+    if (!humanControls(pendingColor())) return;
+    const options = state.game.retreatOptions();
+    if (!options.length) return;
+    setCamera(performance.now());
+    let best = null;
+    let bestD2 = null;
+    for (const sq of options) {
+      const [wx, wy] = worldOf(WHITE, "pure", sq);
+      const [cx, cy] = project(wx, wy, 0.03);
+      const d2 = (px - cx) ** 2 + (py - cy) ** 2;
+      if (d2 <= 26 ** 2 && (bestD2 === null || d2 < bestD2)) {
+        best = sq;
+        bestD2 = d2;
+      }
+    }
+    if (best) resolveRetreatTo(best);
+  }
+
   function advantage() {
     const g = state.game;
     if (g.gameOver) return ["当前优势：已清算", "ended"];
@@ -1864,6 +3200,7 @@ button {
     let score = (wm - bm) * 1.0;
     score += (g.pure[WHITE].length - g.pure[BLACK].length) * 3.0;
     score += (g.slash[WHITE].length - g.slash[BLACK].length) * 1.2;
+    score += (g.xp[WHITE] - g.xp[BLACK]) * 0.8;
     const [wp, ws] = Bot.threatened(g, WHITE);
     const [bp, bs] = Bot.threatened(g, BLACK);
     score += (bp - wp) * 0.7 + (bs - ws) * 0.2;
@@ -1871,6 +3208,35 @@ button {
     const side = score > 0 ? "白庭" : "黑庭";
     const level = Math.abs(score) >= 7 ? "占优" : "略优";
     return ["当前优势：" + side + level, score > 0 ? "white" : "black"];
+  }
+
+  function displayHandColor() {
+    if (state.mode === "human_white") return WHITE;
+    if (state.mode === "human_black") return BLACK;
+    return state.game.turn;
+  }
+
+  function updateHandButtons() {
+    const g = state.game;
+    const color = displayHandColor();
+    const hand = g.hand[color];
+    const canPlay = !g.gameOver && g.phase === "action" && g.turn === color && humanControls(color) && !g.cardUsed && !state.polyOpen;
+    const activeCard = state.cardMode ? state.cardMode.card : null;
+    handTitleEl.textContent = (state.mode === "human_white" || state.mode === "human_black") ? "你的罪契手牌" : "罪契手牌（当前行棋方）";
+    handBtns.forEach((btn, i) => {
+      if (i < hand.length) {
+        const card = hand[i];
+        btn.textContent = CARD_NAMES[card] || card;
+        btn.disabled = !canPlay;
+        btn.title = CARD_NAMES[card] + "：" + CARD_DESCRIPTIONS[card];
+        btn.classList.toggle("active", activeCard === card);
+      } else {
+        btn.textContent = "—";
+        btn.disabled = true;
+        btn.title = "";
+        btn.classList.remove("active");
+      }
+    });
   }
 
   function updateLabels() {
@@ -1883,27 +3249,52 @@ button {
     countsEl.textContent =
       "白：铭 " + g.pure[WHITE].length + " · 枢 " + g.pivot[WHITE].length + " · 断 " + g.slash[WHITE].length +
       "　黑：铭 " + g.pure[BLACK].length + " · 枢 " + g.pivot[BLACK].length + " · 断 " + g.slash[BLACK].length;
+    xpEl.textContent =
+      "残响 " + g.residues.length + " 枚　白 " + g.xp[WHITE] + "/" + g.xpThreshold(WHITE) +
+      " · 黑 " + g.xp[BLACK] + "/" + g.xpThreshold(BLACK);
 
+    eventEl.classList.remove("result");
     if (g.gameOver) {
       turnEl.textContent = "对局结束";
       turnEl.classList.add("ended");
       eventEl.textContent = g.resultSummary();
       eventEl.classList.add("result");
     } else {
-      const side = COLOR_NAMES[g.turn];
-      let head;
-      if (state.paused && state.mode === "bot_both") head = "已暂停自动对弈";
-      else if (humanControls(g.turn) && state.mode !== "pvp") head = side + "（你）行棋";
-      else if (botControls(g.turn)) head = side + "（机器人）行棋";
-      else head = side + "行棋";
-      if (state.selected) head += " · 已选" + KIND_NAMES[state.selected.kind];
-      turnEl.textContent = head;
       turnEl.classList.remove("ended");
-      eventEl.textContent = state.eventText;
-      eventEl.classList.remove("result");
+      if (g.phase === "retreat" && g.pendingRetreat) {
+        turnEl.textContent = "首杀余势 · " + COLOR_NAMES[g.pendingRetreat.color];
+        eventEl.textContent = "首杀余势：点击相邻空格撤退，或点「跳过余势」。";
+      } else if (g.phase === "draw" && g.pendingDraw) {
+        turnEl.textContent = "残响回响 · " + COLOR_NAMES[g.pendingDraw.color];
+        eventEl.textContent = "残响回响：请选择一张罪契。";
+      } else if (g.phase === "discard" && g.pendingDiscard) {
+        turnEl.textContent = "手牌已满 · " + COLOR_NAMES[g.pendingDiscard.color];
+        eventEl.textContent = "手牌已满：请弃掉一张罪契。";
+      } else {
+        const side = COLOR_NAMES[g.turn];
+        let head;
+        if (state.paused && state.mode === "bot_both") head = "已暂停自动对弈";
+        else if (humanControls(g.turn) && state.mode !== "pvp") head = side + "（你）行棋";
+        else if (botControls(g.turn)) head = side + "（机器人）行棋";
+        else head = side + "行棋";
+        if (state.cardMode) head += " · 选择罪契";
+        else if (state.selected) head += " · 已选" + KIND_NAMES[state.selected.kind];
+        turnEl.textContent = head;
+        eventEl.textContent = state.eventText;
+      }
     }
 
-    passBtn.disabled = !(isHumanTurn() && state.mode !== "bot_both");
+    updateHandButtons();
+    if (g.gameOver) {
+      passBtn.disabled = true;
+      passBtn.textContent = "静默";
+    } else if (g.phase === "retreat") {
+      passBtn.disabled = !humanControls(pendingColor());
+      passBtn.textContent = "跳过余势";
+    } else {
+      passBtn.disabled = !(isHumanTurn() && state.mode !== "bot_both");
+      passBtn.textContent = "静默";
+    }
     if (state.mode === "bot_both" && !g.gameOver) {
       pauseBtn.disabled = false;
       pauseBtn.textContent = state.paused ? "继续自动对弈" : "暂停自动对弈";
@@ -1917,7 +3308,6 @@ button {
     draw(performance.now());
     updateLabels();
   }
-
   // ------------------------------------------------------------- interaction
   function canvasCoords(event) {
     const rect = canvas.getBoundingClientRect();
@@ -1964,7 +3354,20 @@ button {
   }
 
   function onCanvasClick(event) {
-    if (state.game.gameOver || !isHumanTurn()) return;
+    const g = state.game;
+    if (g.gameOver) return;
+    if (g.phase === "retreat") {
+      const [px, py] = canvasCoords(event);
+      handleRetreatClick(px, py);
+      return;
+    }
+    if (g.phase !== "action") return;
+    if (state.cardMode) {
+      const [px, py] = canvasCoords(event);
+      handleCardClick(px, py);
+      return;
+    }
+    if (!isHumanTurn()) return;
     const [px, py] = canvasCoords(event);
     if (state.selected) {
       const move = findLegalDestination(px, py);
@@ -1974,7 +3377,7 @@ button {
       }
     }
     const hit = findPiece(px, py);
-    if (hit && hit.color === state.game.turn) {
+    if (hit && hit.color === g.turn) {
       if (state.selected && state.selected.kind === hit.kind && state.selected.idx === hit.idx) {
         returnInHand(true);
       } else {
@@ -1986,7 +3389,14 @@ button {
   }
 
   function onPointerMove(event) {
-    if (!rulesModal.classList.contains("hidden")) return;
+    if (event.target !== canvas) {
+      if (state.targetX !== 0 || state.targetY !== 0) {
+        state.targetX = 0;
+        state.targetY = 0;
+        ensureLoop();
+      }
+      return;
+    }
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const cx = rect.left + (VIEW_CX / CANVAS_W) * rect.width;
@@ -1994,6 +3404,14 @@ button {
     state.targetX = clamp((event.clientX - cx) / (rect.width * 0.58), -1, 1);
     state.targetY = clamp((cy - event.clientY) / (rect.height * 0.58), -1, 1);
     ensureLoop();
+  }
+
+  function onCanvasLeave() {
+    if (state.targetX !== 0 || state.targetY !== 0) {
+      state.targetX = 0;
+      state.targetY = 0;
+      ensureLoop();
+    }
   }
 
   // -------------------------------------------------------------- rules UI
@@ -2011,12 +3429,18 @@ button {
 
   // ------------------------------------------------------------------ events
   canvas.addEventListener("click", onCanvasClick);
+  canvas.addEventListener("pointerleave", onCanvasLeave);
+  canvas.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    cancelCardMode();
+  });
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerdown", unlockAudio, { passive: true });
   document.getElementById("newBtn").addEventListener("click", newGame);
   passBtn.addEventListener("click", passTurn);
   pauseBtn.addEventListener("click", togglePause);
   soundBtn.addEventListener("click", toggleSound);
+  handBtns.forEach((btn, i) => btn.addEventListener("click", () => onCardSlot(i)));
   document.getElementById("rulesBtn").addEventListener("click", openRules);
   document.getElementById("rulesClose").addEventListener("click", closeRules);
   document.getElementById("rulesCloseBottom").addEventListener("click", closeRules);
@@ -2025,11 +3449,17 @@ button {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "F1") {
+      if (state.polyOpen) return;
       e.preventDefault();
       if (rulesModal.classList.contains("hidden")) openRules();
       else closeRules();
     } else if (e.key === "Escape") {
-      closeRules();
+      if (state.polyOpen) return;
+      if (state.cardMode) {
+        cancelCardMode();
+      } else if (!rulesModal.classList.contains("hidden")) {
+        closeRules();
+      }
     }
   });
   for (const btn of modeButtons) {
@@ -2053,6 +3483,14 @@ button {
   initAudio();
   for (const btn of modeButtons) {
     btn.classList.toggle("active", btn.dataset.mode === state.mode);
+  }
+  if (new URLSearchParams(window.location.search).has("debug")) {
+    window.__zuiye = {
+      state, newGame, setMode, doMove, executeCardAction, resolveRetreatTo,
+      chooseDraw, chooseDiscard, afterStateChange, updateAll, onCardSlot,
+      handleCardClick, handleRetreatClick, setCamera, project, worldOf,
+      startResidueFX, pendingColor,
+    };
   }
   newGame();
 })();
